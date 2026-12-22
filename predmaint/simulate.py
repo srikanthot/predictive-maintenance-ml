@@ -46,7 +46,7 @@ def faa(hot_spot_c: np.ndarray) -> np.ndarray:
 
 def _asset(i: int, cfg: SimConfig, rng: np.random.Generator) -> pd.DataFrame:
     days = np.arange(cfg.days)
-    doy = (START + pd.to_timedelta(days, "D")).dayofyear.to_numpy()
+    doy = (START + pd.to_timedelta(days, "D")).day_of_year.to_numpy()
     kva = rng.choice([300, 500, 750, 1000])
     age = rng.uniform(1, 40)
     climate = rng.normal(0, 3)
