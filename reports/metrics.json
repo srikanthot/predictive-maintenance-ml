@@ -1,0 +1,112 @@
+{
+  "version": "1.0.0",
+  "data": {
+    "assets": 600,
+    "asset_days": 406089,
+    "failures": 101,
+    "failures_by_mode": {
+      "thermal": 38,
+      "moisture": 26,
+      "cooling": 21,
+      "arcing": 16
+    },
+    "train": {
+      "rows": 213126,
+      "positive_rows": 1387
+    },
+    "validation": {
+      "rows": 49373,
+      "positive_rows": 379
+    },
+    "test": {
+      "rows": 128420,
+      "positive_rows": 1165
+    }
+  },
+  "horizon_days": 30,
+  "costs": {
+    "inspection": 800.0,
+    "missed_failure": 60000.0
+  },
+  "threshold": 0.0603,
+  "pr_auc": {
+    "model": 0.624,
+    "rules": 0.092
+  },
+  "test": {
+    "model": {
+      "failures": 43,
+      "caught": 40,
+      "recall": 0.93,
+      "median_lead_days": 45.0,
+      "inspections": 161,
+      "inspection_precision": 0.28,
+      "false_inspections_per_100_assets_month": 2.36,
+      "cost": 308800,
+      "caught_by_mode": {
+        "arcing": "9/11",
+        "cooling": "11/11",
+        "moisture": "9/9",
+        "thermal": "11/12"
+      }
+    },
+    "rules": {
+      "failures": 43,
+      "caught": 33,
+      "recall": 0.767,
+      "median_lead_days": 38.0,
+      "inspections": 635,
+      "inspection_precision": 0.06,
+      "false_inspections_per_100_assets_month": 12.15,
+      "cost": 1108000,
+      "caught_by_mode": {
+        "arcing": "11/11",
+        "cooling": "5/11",
+        "moisture": "8/9",
+        "thermal": "9/12"
+      }
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "oil_rise_ratio",
+      "importance": 0.2037
+    },
+    {
+      "feature": "moisture_change",
+      "importance": 0.1422
+    },
+    {
+      "feature": "co2_change",
+      "importance": 0.0592
+    },
+    {
+      "feature": "co_change",
+      "importance": 0.0566
+    },
+    {
+      "feature": "c2h2_log",
+      "importance": 0.0481
+    },
+    {
+      "feature": "gradient_ratio",
+      "importance": 0.0478
+    },
+    {
+      "feature": "hot_spot_7d",
+      "importance": 0.0395
+    },
+    {
+      "feature": "moisture_ppm",
+      "importance": 0.038
+    },
+    {
+      "feature": "c2h4_change",
+      "importance": 0.0338
+    },
+    {
+      "feature": "faa_30d",
+      "importance": 0.0304
+    }
+  ]
+}

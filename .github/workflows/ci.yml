@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest --cov --cov-report=term --cov-fail-under=90
+
+  train:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e .
+      - name: Simulate the fleet, train and evaluate (full size)
+        run: python -m predmaint train --reports run-reports
+      - name: Model must beat the condition limits
+        run: |
+          python - <<'PY'
+          import json
+          r = json.load(open("run-reports/metrics.json"))
+          m, lim = r["test"]["model"], r["test"]["rules"]
+          print({"model": m["cost"], "limits": lim["cost"]}, r["pr_auc"])
+          assert m["cost"] < lim["cost"], "model costs more than the condition limits"
+          assert m["recall"] >= 0.8, "model warns of fewer than 80% of failures"
+          assert r["pr_auc"]["model"] > r["pr_auc"]["rules"] + 0.2
+          PY
+      - run: cat run-reports/model_card.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: run-reports/
