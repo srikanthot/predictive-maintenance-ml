@@ -7,7 +7,7 @@ This project predicts which transformers in a fleet are likely to fail within th
 
 ![Inspection list](docs/inspection_list.png)
 
-## Results (test period April–November 2026)
+## Results (test period April-November 2026)
 
 | Approach | Failures warned | Median warning (days) | Crew visits | Visits that found a failing unit | False visits per 100 units/month | Visit + missed-failure cost |
 |---|---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Costs are illustrative: $800 per inspection and $60,000 per failure without warn
 
 ## How it works
 
-**Fleet** (`predmaint/simulate.py`): 600 transformers (300–1000 kVA, 1–40 years old) over two years, with daily load, ambient, top-oil and hot-spot temperature, and a gas and moisture sample every 20–40 days. The temperatures follow the usual shape of transformer thermal models: oil rise grows with the square of load, and the hot-spot gradient with load to the power 1.6. Insulation ageing uses the ageing-acceleration factor `exp(15000/383 − 15000/(θ_hot-spot + 273))`. 101 units fail, each from one of four fault modes, and each mode leaves its own trace in the 25–120 days before failure:
+**Fleet** (`predmaint/simulate.py`): 600 transformers (300-1000 kVA, 1-40 years old) over two years, with daily load, ambient, top-oil and hot-spot temperature, and a gas and moisture sample every 20-40 days. The temperatures follow the usual shape of transformer thermal models: oil rise grows with the square of load, and the hot-spot gradient with load to the power 1.6. Insulation ageing uses the ageing-acceleration factor `exp(15000/383 − 15000/(θ_hot-spot + 273))`. 101 units fail, each from one of four fault modes, and each mode leaves its own trace in the 25-120 days before failure:
 
 | Mode | Trace |
 |---|---|
@@ -40,9 +40,9 @@ Costs are illustrative: $800 per inspection and $60,000 per failure without warn
 
 Another 12% of units show the same early signs and then recover. Without them the problem would be too easy.
 
-**Features** (`predmaint/features.py`): 28 per asset and day, computed only from data up to that day. Gas results are carried forward from the last sample, along with how much they changed since the sample before it. The two most useful features compare the asset with its own history: top-oil rise and hot-spot gradient, each divided by the expected load effect, over the last 7 days against the median of 30–120 days earlier. A test checks there is no look-ahead: it recomputes features on a truncated history and compares the results. That test found and fixed a leak, where missing moisture values were filled with a fleet-wide median that included future samples.
+**Features** (`predmaint/features.py`): 28 per asset and day, computed only from data up to that day. Gas results are carried forward from the last sample, along with how much they changed since the sample before it. The two most useful features compare the asset with its own history: top-oil rise and hot-spot gradient, each divided by the expected load effect, over the last 7 days against the median of 30-120 days earlier. A test checks there is no look-ahead: it recomputes features on a truncated history and compares the results. That test found and fixed a leak, where missing moisture values were filled with a fleet-wide median that included future samples.
 
-**Label and split**: the label is "fails within 30 days". The model is trained on 2025, the alert threshold is chosen on January–March 2026 for the lowest visit + missed-failure cost, and testing runs April–November 2026. December is left out, because a unit that looks healthy in the last month might fail just after the data ends.
+**Label and split**: the label is "fails within 30 days". The model is trained on 2025, the alert threshold is chosen on January-March 2026 for the lowest visit + missed-failure cost, and testing runs April-November 2026. December is left out, because a unit that looks healthy in the last month might fail just after the data ends.
 
 **Model**: histogram gradient boosting with class weights. Feature importance is measured by permutation on the validation period.
 
